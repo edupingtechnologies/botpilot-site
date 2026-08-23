@@ -198,7 +198,7 @@
   }
   .modal-overlay.is-open{ opacity:1; pointer-events:auto; }
   .modal-box{
-    background:#fff; border-radius:16px; width:100%; max-width:560px;
+    background:#fff; border-radius:16px; width:100%; max-width:600px;
     max-height:88vh; display:flex; flex-direction:column; overflow:hidden;
     box-shadow:0 40px 80px -20px rgba(7,20,17,.5);
     transform:translateY(12px); transition:transform .18s ease;
@@ -216,9 +216,34 @@
   }
   .modal-close:hover{ background:var(--bg-soft); color:var(--ink); }
   .modal-close:focus-visible, .btn-primary:focus-visible, .nav-cta:focus-visible{ outline:2px solid var(--wa-dark-teal); outline-offset:2px; }
-  .modal-body{ flex:1; overflow:auto; background:var(--bg-soft); }
-  .modal-body iframe{ width:100%; height:760px; border:none; display:block; }
-  @media (max-width:600px){ .modal-box{ max-height:92vh; } .modal-body iframe{ height:700px; } }
+  .modal-body{ flex:1; overflow:auto; background:#fff; padding:22px 24px; }
+  @media (max-width:600px){ .modal-box{ max-height:92vh; } }
+
+  .qform{ display:flex; flex-direction:column; gap:16px; }
+  .qform .row2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:520px){ .qform .row2{ grid-template-columns:1fr; } }
+  .qform label{ display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--ink); }
+  .qform .hint{ font-weight:400; color:var(--muted); font-size:12px; }
+  .qform input, .qform select, .qform textarea{
+    width:100%; background:#fff; border:1.5px solid var(--line); color:var(--ink);
+    padding:11px 13px; border-radius:8px; font-size:14px; font-family:'Inter',sans-serif;
+  }
+  .qform input:focus, .qform select:focus, .qform textarea:focus{
+    outline:none; border-color:var(--wa-green); box-shadow:0 0 0 3px rgba(37,211,102,.15);
+  }
+  .qform textarea{ resize:vertical; min-height:70px; }
+  .qform .check-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }
+  @media (max-width:520px){ .qform .check-grid{ grid-template-columns:1fr; } }
+  .qform .check-item{ display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:400; color:var(--ink); }
+  .qform .check-item input{ width:16px; height:16px; accent-color:var(--wa-green); flex-shrink:0; }
+  .qform .field-error{ color:var(--red); font-size:12px; margin-top:4px; display:none; }
+  .qform .field-error.show{ display:block; }
+  .qform-submit{ margin-top:4px; }
+  .qform-status{ font-size:13px; text-align:center; padding:10px; border-radius:8px; display:none; }
+  .qform-status.show{ display:block; }
+  .qform-status.ok{ background:rgba(37,211,102,.1); color:var(--wa-green-dark); }
+  .qform-status.err{ background:rgba(230,88,75,.08); color:var(--red); }
+  .qform-status.err a{ color:var(--red); font-weight:600; }
 
   @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
 </style>
@@ -472,13 +497,109 @@
       <button class="modal-close" id="quoteModalClose" type="button" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
-      <iframe id="quoteModalFrame" src="" title="Botpilot quote request form" loading="lazy"></iframe>
+      <form class="qform" id="quoteForm" novalidate>
+        <div class="row2">
+          <div>
+            <label for="qf-company">Business name</label>
+            <input type="text" id="qf-company" name="company_name" required>
+          </div>
+          <div>
+            <label for="qf-name">Your name</label>
+            <input type="text" id="qf-name" name="contact_name" required>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="qf-email">Work email</label>
+            <input type="email" id="qf-email" name="email" required>
+          </div>
+          <div>
+            <label for="qf-phone">Phone / WhatsApp number</label>
+            <input type="tel" id="qf-phone" name="phone" required>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="qf-industry">Industry <span class="hint">(optional)</span></label>
+            <select id="qf-industry" name="industry">
+              <option value="">Select one</option>
+              <option>E-commerce/D2C</option>
+              <option>Healthcare/Clinic</option>
+              <option>BFSI/Lending</option>
+              <option>Local Services/Retail</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="qf-usage">Current WhatsApp usage <span class="hint">(optional)</span></label>
+            <select id="qf-usage" name="current_usage">
+              <option value="">Select one</option>
+              <option>Manually from a phone</option>
+              <option>Via another provider or tool</option>
+              <option>Not yet using WhatsApp</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="qf-volume">Monthly message volume <span class="hint">(optional)</span></label>
+            <select id="qf-volume" name="monthly_volume">
+              <option value="">Select one</option>
+              <option>Under 1,000</option>
+              <option>1,000–10,000</option>
+              <option>10,000–50,000</option>
+              <option>50,000+</option>
+              <option>Not sure</option>
+            </select>
+          </div>
+          <div>
+            <label for="qf-plan">Which plan fits? <span class="hint">(optional)</span></label>
+            <select id="qf-plan" name="plan_interest">
+              <option value="">Select one</option>
+              <option>Starter</option>
+              <option>Growth</option>
+              <option>Scale</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="qf-timeline">How soon are you looking to start? <span class="hint">(optional)</span></label>
+          <select id="qf-timeline" name="timeline">
+            <option value="">Select one</option>
+            <option>Immediately</option>
+            <option>Within a month</option>
+            <option>1–3 months</option>
+            <option>Just exploring</option>
+          </select>
+        </div>
+        <div>
+          <label>Which features interest you? <span class="hint">(optional)</span></label>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" name="interested_features" value="Broadcast campaigns"> Broadcast campaigns</label>
+            <label class="check-item"><input type="checkbox" name="interested_features" value="Chatbot/automation"> Chatbot/automation</label>
+            <label class="check-item"><input type="checkbox" name="interested_features" value="Shared team inbox"> Shared team inbox</label>
+            <label class="check-item"><input type="checkbox" name="interested_features" value="Catalog & checkout"> Catalog &amp; checkout</label>
+            <label class="check-item"><input type="checkbox" name="interested_features" value="Compliance/template management"> Compliance/template mgmt</label>
+            <label class="check-item"><input type="checkbox" name="interested_features" value="Reporting"> Reporting</label>
+          </div>
+        </div>
+        <div>
+          <label for="qf-problem">Biggest WhatsApp problem today? <span class="hint">(optional)</span></label>
+          <textarea id="qf-problem" name="biggest_problem"></textarea>
+        </div>
+
+        <div class="qform-status" id="qformStatus"></div>
+        <button type="submit" class="btn-primary qform-submit" id="qformSubmitBtn">Request a quote</button>
+      </form>
     </div>
   </div>
 </div>
 
+
 <script>
   document.querySelectorAll('form').forEach(f => {
+    if (f.id === 'quoteForm') return; // handled separately below with a real submission
     f.addEventListener('submit', function(e){
       e.preventDefault();
       const btn = f.querySelector('button');
@@ -490,35 +611,26 @@
     });
   });
 
-  // --- Quote modal: embeds the Google Form, opened by any .open-quote-modal button ---
+  // --- Quote modal open/close ---
   (function(){
-    var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScvlufFUcSEK3ehEoXRGT9EHPEMkcwBXhRkFjJyio-B0PpgTg/viewform?embedded=true';
     var overlay = document.getElementById('quoteModal');
-    var frame = document.getElementById('quoteModalFrame');
     var closeBtn = document.getElementById('quoteModalClose');
     var lastFocused = null;
 
     function openModal(){
       lastFocused = document.activeElement;
-      if (!frame.src) frame.src = FORM_URL; // lazy-load the form only on first open
       overlay.classList.add('is-open');
       document.body.style.overflow = 'hidden';
-      closeBtn.focus();
+      document.getElementById('qf-company').focus();
       document.addEventListener('keydown', onKeydown);
     }
-
     function closeModal(){
       overlay.classList.remove('is-open');
       document.body.style.overflow = '';
       document.removeEventListener('keydown', onKeydown);
       if (lastFocused) lastFocused.focus();
     }
-
-    function onKeydown(e){
-      if (e.key === 'Escape') closeModal();
-      // simple focus trap: only the close button is focusable outside the iframe
-      if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
-    }
+    function onKeydown(e){ if (e.key === 'Escape') closeModal(); }
 
     document.querySelectorAll('.open-quote-modal').forEach(function(btn){
       btn.addEventListener('click', openModal);
@@ -526,7 +638,67 @@
     closeBtn.addEventListener('click', closeModal);
     overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
   })();
+
+  // --- Quote form: inserts directly into Supabase (leads table) ---
+  (function(){
+    // TODO: replace with your own Supabase project values (Settings → API)
+    var SUPABASE_URL = 'https://estqezztuvtfnjwtteic.supabase.co';
+    var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-QKz3PCDflsbesOfxQEzDg_WNt81ci0';
+
+    var form = document.getElementById('quoteForm');
+    var statusBox = document.getElementById('qformStatus');
+    var submitBtn = document.getElementById('qformSubmitBtn');
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      statusBox.className = 'qform-status';
+      statusBox.textContent = '';
+
+      var fd = new FormData(form);
+      var payload = {
+        company_name: fd.get('company_name'),
+        contact_name: fd.get('contact_name'),
+        email: fd.get('email'),
+        phone: fd.get('phone'),
+        industry: fd.get('industry') || null,
+        current_usage: fd.get('current_usage') || null,
+        monthly_volume: fd.get('monthly_volume') || null,
+        plan_interest: fd.get('plan_interest') || null,
+        timeline: fd.get('timeline') || null,
+        interested_features: fd.getAll('interested_features'),
+        biggest_problem: fd.get('biggest_problem') || null
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+
+      fetch(SUPABASE_URL + '/rest/v1/leads', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(function(res){
+        if (!res.ok) throw new Error('Request failed: ' + res.status);
+        statusBox.className = 'qform-status ok show';
+        statusBox.textContent = "Thanks — we've got your details and will reach out shortly.";
+        form.reset();
+        submitBtn.textContent = 'Request a quote';
+        submitBtn.disabled = false;
+      })
+      .catch(function(){
+        statusBox.className = 'qform-status err show';
+        statusBox.innerHTML = 'Something went wrong. Please email us directly at <a href="mailto:hello@botpilot.in">hello@botpilot.in</a>.';
+        submitBtn.textContent = 'Request a quote';
+        submitBtn.disabled = false;
+      });
+    });
+  })();
 </script>
+
 
 </body>
 </html>
