@@ -589,6 +589,12 @@
           <textarea id="qf-problem" name="biggest_problem"></textarea>
         </div>
 
+        <div>
+          <label for="qf-captcha">Quick check — what is <span id="capA">2</span> + <span id="capB">3</span>?</label>
+          <input type="text" id="qf-captcha" name="captcha_answer" inputmode="numeric" autocomplete="off" required>
+          <div class="field-error" id="qf-captcha-error">That's not quite right — please try again.</div>
+        </div>
+
         <div class="qform-status" id="qformStatus"></div>
         <button type="submit" class="btn-primary qform-submit" id="qformSubmitBtn">Request a quote</button>
       </form>
@@ -611,14 +617,31 @@
     });
   });
 
-  // --- Quote modal open/close ---
+  // --- Quote modal: open/close, captcha, and Supabase submission ---
   (function(){
     var overlay = document.getElementById('quoteModal');
     var closeBtn = document.getElementById('quoteModalClose');
     var lastFocused = null;
 
+    var capASpan = document.getElementById('capA');
+    var capBSpan = document.getElementById('capB');
+    var capInput = document.getElementById('qf-captcha');
+    var capError = document.getElementById('qf-captcha-error');
+    var captchaAnswer = 0;
+
+    function newCaptcha(){
+      var a = Math.floor(Math.random() * 8) + 1;   // 1–8
+      var b = Math.floor(Math.random() * 8) + 1;   // 1–8
+      captchaAnswer = a + b;
+      capASpan.textContent = a;
+      capBSpan.textContent = b;
+      capInput.value = '';
+      capError.classList.remove('show');
+    }
+
     function openModal(){
       lastFocused = document.activeElement;
+      newCaptcha();
       overlay.classList.add('is-open');
       document.body.style.overflow = 'hidden';
       document.getElementById('qf-company').focus();
@@ -637,11 +660,8 @@
     });
     closeBtn.addEventListener('click', closeModal);
     overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
-  })();
 
-  // --- Quote form: inserts directly into Supabase (leads table) ---
-  (function(){
-    // TODO: replace with your own Supabase project values (Settings → API)
+    // --- Supabase submission ---
     var SUPABASE_URL = 'https://estqezztuvtfnjwtteic.supabase.co';
     var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-QKz3PCDflsbesOfxQEzDg_WNt81ci0';
 
@@ -653,6 +673,15 @@
       e.preventDefault();
       statusBox.className = 'qform-status';
       statusBox.textContent = '';
+
+      // captcha check — stops basic bots without asking a real user to do much
+      if (parseInt(capInput.value, 10) !== captchaAnswer) {
+        capError.classList.add('show');
+        newCaptcha();
+        capInput.focus();
+        return;
+      }
+      capError.classList.remove('show');
 
       var fd = new FormData(form);
       var payload = {
@@ -688,12 +717,14 @@
         form.reset();
         submitBtn.textContent = 'Request a quote';
         submitBtn.disabled = false;
+        setTimeout(closeModal, 1800); // let them read the confirmation, then auto-close
       })
       .catch(function(){
         statusBox.className = 'qform-status err show';
         statusBox.innerHTML = 'Something went wrong. Please email us directly at <a href="mailto:hello@botpilot.in">hello@botpilot.in</a>.';
         submitBtn.textContent = 'Request a quote';
         submitBtn.disabled = false;
+        newCaptcha(); // fresh captcha for the retry
       });
     });
   })();
